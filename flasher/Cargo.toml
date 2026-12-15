@@ -1,0 +1,36 @@
+[package]
+name = "a970-flash"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Install firmware on the wired DAREU A970 mouse through its own USB loader, and restore the original"
+
+[lib]
+name = "a970_flash"
+
+[[bin]]
+name = "a970"
+path = "src/main.rs"
+
+[dependencies]
+sha2 = "0.10"
+lzma-rs = "0.3"
+miniz_oxide = "0.8"
+getrandom = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+hidapi = { version = "2.6", default-features = false, features = ["windows-native"] }
+windows-sys = { version = "0.61", features = [
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Devices_HumanInterfaceDevice",
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+hidapi = { version = "2.6", default-features = false, features = ["linux-native-basic-udev"] }
+
+[profile.release]
+lto = true
+strip = true
+opt-level = "s"

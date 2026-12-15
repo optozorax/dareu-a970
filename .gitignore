@@ -1,0 +1,4 @@
+/build/
+# Flash dumps and saved settings of a mouse, written by a970.
+/*.bin
+/.claude/

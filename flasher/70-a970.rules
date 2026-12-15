@@ -1,0 +1,4 @@
+# Lets the person at the computer use the A970 and its loader without root. Copy to
+# /etc/udev/rules.d/ and run: sudo udevadm control --reload && sudo udevadm trigger
+KERNEL=="hidraw*", ATTRS{idVendor}=="260d", ATTRS{idProduct}=="1059", TAG+="uaccess"
+KERNEL=="hidraw*", ATTRS{idVendor}=="04d9", ATTRS{idProduct}=="a246", TAG+="uaccess"
