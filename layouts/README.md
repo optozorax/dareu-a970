@@ -20,7 +20,21 @@ The idea is QMK's: the core in `firmware/` knows the hardware, and a layout over
 
 ## Functions a layout may define
 
-All are in [mouse.h](../firmware/mouse.h). [defaults.c](../firmware/defaults.c) supplies the ones a layout leaves out, and those make a plain mouse.
+All are in [mouse.h](../firmware/mouse.h). [defaults.c](../firmware/defaults.c) supplies the ones a layout leaves out, and those make a plain mouse. Every millisecond runs through them in this order, the layout's functions in blue:
+
+```mermaid
+flowchart LR
+    S["Sensor, contacts<br/>and wheel are read"] --> A("on_sample()")
+    A --> B("on_tick()")
+    B --> C["Contacts are<br/>debounced"]
+    C --> D("on_press()")
+    D --> E("on_button()")
+    E --> F("on_motion()")
+    F --> G["Smooth scrolling,<br/>one key report"]
+    G --> H["Report to the PC,<br/>if anything changed"]
+    classDef hook fill:#2f81f7,stroke:#1f6feb,color:#ffffff
+    class A,B,D,E,F hook
+```
 
 | Function | When |
 | --- | --- |

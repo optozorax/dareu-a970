@@ -33,6 +33,8 @@ GPIO inputs use pull-ups. The main loop samples once per new tick. Two identical
 
 ### Visible LED layout
 
+<img src="images/a970-parts.jpg" alt="The A970 from above with its parts named: left, right, wheel, forward, back and DPI buttons, the rear lights and the logo" width="480">
+
 Matrix pixel 0 lights the DPI button. Pixels 1–11 run clockwise around the rear strip, from 3 to 9 o’clock. Pixel 6 also lights the DAREU logo. Set these together for a whole-strip effect or separately for animation. Our firmware uses pixel 0 for the current CPI color and keeps the rear animation independent. The optional thirteenth RGB value in direct frames drives PA0–PA2.
 
 ### SPI0 transactions

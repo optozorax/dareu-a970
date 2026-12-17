@@ -2,11 +2,28 @@
 
 Firmware for the wired DAREU A970 gaming mouse, USB ID `260D:1059`, written from scratch in C. It goes on the mouse over USB through the mouse's own loader, the one DAREU's updater uses: nothing has to be opened or soldered, and the original firmware goes back the same way.
 
+<img src="docs/images/a970-parts.jpg" alt="The A970 from above with its parts named: left, right, wheel, forward, back and DPI buttons, the rear lights and the logo" width="560">
+
 What the buttons, the wheel and the lights do is a [layout](layouts/README.md), in the spirit of QMK keymaps:
 
 - [`default`](docs/default.md) behaves like the original firmware: profiles, DPI stages, light effects, button bindings and macros, and it answers the settings commands of DAREU's program.
 - [`minimal`](layouts/minimal/layout.c) is a plain mouse in 20 lines.
-- Your own: a few C functions, in this repository or your own. The core can also scroll smoothly and filter the contacts of a worn wheel.
+- Your own: a few C functions, in this repository or your own. The core can also scroll smoothly and filter the contacts of a worn wheel. [One that does](https://github.com/optozorax/mouse_layout), with layers on the side buttons and a program for Windows, is the author's.
+
+```mermaid
+flowchart LR
+    SEN["Optical sensor"] -- movement --> CORE
+    SW["Buttons and wheel"] -- contacts --> CORE
+    FL["a970, the flasher"] == "new firmware" ==> LD
+    subgraph MCU["The mouse's chip"]
+        LD["USB loader,<br/>always stays"] -- starts --> CORE
+        CORE["<b>Core</b><br/>knows the hardware"]
+        CORE <--> LAY["<b>Layout</b><br/>default, minimal<br/>or your own"]
+    end
+    CORE == "movement, buttons,<br/>scrolling, keys" ==> PC["The PC"]
+    CORE -- colors --> LED["12 RGB lights"]
+    LAY <-- settings --> DP["DAREU's program<br/>or your own"]
+```
 
 ## Status
 
@@ -33,6 +50,18 @@ You need `a970` for your system (`a970.exe` or `a970-linux`), and `default.bin` 
 3. `a970 info` names the firmware that runs now, `V108` for the original.
 4. `a970 install default.bin --write`
 
+```mermaid
+flowchart LR
+    A["Check the files:<br/>whole, and a pair"] --> B["Start the check build,<br/>25 seconds at most"]
+    B --> C["Save the original's<br/>settings to a file"]
+    C --> D["Check that it answers,<br/>its sensor works and<br/>it is silent at rest"]
+    D --> E["<b>Install the firmware<br/>for good</b>"]
+    A -. "no" .-> X["The mouse was<br/>not touched"]
+    C -. "cannot" .-> Y["Nothing else goes on.<br/>The mouse waits<br/>in its loader"]
+    D -. "fails" .-> Y
+    D -. "fails, with --fallback" .-> Z["The fallback goes on"]
+```
+
 `install` first runs `default-check.bin` for 25 seconds. That build must answer, its sensor must work and it must stay quiet at rest; then it returns to the loader by itself, and only then does `default.bin` go on for good. A build that fails these checks never goes on; a fault they cannot see still can, and then [the table below](#if-something-goes-wrong) helps. Leave the cable in until `a970` says `Installed`.
 
 The original keeps its settings in flash that our firmware does not use. `install` also saves them to `a970-original-settings.bin`, with a checksum, before anything can destroy them; if that fails, nothing else goes on (`--force` goes on without them). Keep that file.
@@ -50,6 +79,17 @@ a970 restore DAREU_A970_Mouse_20221031.zip --write
 `restore` first looks for the original's settings in flash. If they are gone, give it the saved ones with `--settings a970-original-settings.bin`, or erase them with `--clear-settings` so that the original starts without settings (not yet tried on a mouse). [flasher/README.md](flasher/README.md) has the details.
 
 ## If something goes wrong
+
+```mermaid
+flowchart LR
+    P["Power"] --> L{"A complete<br/>firmware in<br/>flash?"}
+    L -- yes --> K{"Left and right<br/>held down?"}
+    K -- no --> R["<b>The firmware runs</b><br/>USB 260D:1059"]
+    L -- no --> W["<b>The loader waits</b><br/>USB 04D9:A246"]
+    K -- yes --> W
+    R -- "stuck for 2 seconds,<br/>or a970 asks" --> W
+    W -- "a970 install<br/>or restore" --> R
+```
 
 | What the PC sees | What to do |
 | --- | --- |
